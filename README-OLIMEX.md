@@ -1,73 +1,121 @@
-# Frank-Prince pentru Olimex RP2350PC (Rev.A1) / Frank-Prince for Olimex RP2350PC (Rev.A1)
+# Frank-Prince v2.0 pentru Olimex RP2350PC / Frank-Prince v2.0 for Olimex RP2350PC
 
-Port complet al **frank-prince** (Prince of Persia pe RP2350, SDLPoP) pe placa
-**Olimex RP2350PC** — HW-validat: video stabil, culori corecte, sunet în jack
-pe codec-ul ES8311.
+**v2.0-olimex** — motorul **frank-prince v2.00** (frank-sdk), HW-validat pe
+placa **Olimex RP2350PC**: video HDMI stabil, sunet pe jack (ES8311),
+**tastatură Bluetooth** (adaptor ESP32 pe PS/2) și **pad PS4** (flux NES/Dendy).
 
-A complete port of **frank-prince** (Prince of Persia on RP2350, SDLPoP) to the
-**Olimex RP2350PC** board — hardware-validated: stable video, correct colors,
-working headphone output through the ES8311 codec.
+The **v2.00 frank-prince engine** (frank-sdk), hardware-validated on the
+**Olimex RP2350PC**: stable HDMI video, headphone output (ES8311),
+**Bluetooth keyboard** (ESP32 adapter on PS/2) and a **PS4 pad** (NES/Dendy
+stream).
 
----
+## Ce e nou față de v1.04 / What's new vs v1.04
 
-## Configurare hardware / Hardware configuration
+- Motor **frank-prince v2.00** pe frank-sdk (liste de niveluri, browser,
+  setări F12, meniu peste jocul pus pe pauză).
+- **F6** salvează rapid (quick save), **F12** deschide setările,
+  **SDLPoP.ini** funcționează corect.
+- **Tastatură BT** prin adaptor ESP32 (PS/2 pe GPIO2/3) și **pad PS4**
+  (flux NES/Dendy, doi controale).
+- The **v2.00 frank-prince engine** on frank-sdk (level-set browser, F12
+  settings, menu over the paused game); **F6** quick save, **F12** settings,
+  **SDLPoP.ini** fixed; **BT keyboard** (ESP32 adapter on PS/2, GPIO2/3) and
+  a **PS4 pad** (NES/Dendy stream, two controllers).
 
-| Subsistem | Detalii |
-|---|---|
-| MCU | RP2350B (QFN-80), 12 MHz crystal, flash 16 MB, **CPU 378 MHz** / **PSRAM 133 MHz** (QMI: 126 MHz pe APS6404L) |
-| HDMI | PIO `out pins, 8` — perechi consecutive cu ordine neregulată de lane-uri: **D0=12/13, CK=14/15, D2=16/17, D1=18/19**; polaritate dif-pairs `invert_diffpairs=0` (fix culori) |
-| PSRAM | 8 MB APS6404L pe QMI **CS1 = GPIO8** |
-| SD | **spi1**: CS=9, SCK=10, MOSI=11, MISO=24 |
-| Tastatură | hub USB integrat 4×A — TinyUSB **host** (`CFG_TUH_HUB=1`); PS/2 neprezent (GPIO0/1 = UEXT debug UART) |
-| Audio (jack) | I2S: LRCK=**GP29**, BCLK=**GP30**, DATA=**GP31**; codec **ES8311** — I2C 0x18 pe GP32/33, LDO pe **GP22**; **REG02=0x18** (mclk = 256×fs @ BCLK 32×fs); PIO variantă **`audio_i2s_lrck_low`** (side-set swapat — schema OLIMEX are LRCK sub BCLK, invers față de M1/M2) |
-| Audio (difuzoare) | driver **PWM** GP26/27 → filtru RC → PAM8003 — disponibil prin `AUDIO_BACKEND_PWM=1` (în `src/board_config.h`); backend implicit = I2S/ES8311 |
-| Video ISR | întregul lanț ISR per-linie (`dma_handler_HDMI` + helpers) în **SRAM** (`__time_critical_func`) |
+## Conectare / Wiring (conform frank-sdk `boards/ol.yaml`)
+
+| Semnal / Signal | GPIO | Note |
+|---|---:|---|
+| PS/2 tastatură — ceas / keyboard clock | **2** | adaptor ESP32 (BT → PS/2) |
+| PS/2 tastatură — date / keyboard data | **3** | adaptor ESP32 (BT → PS/2) |
+| Pad — DATA 1 (controller 1) | **4** | flux NES/Dendy |
+| Pad — DATA 2 (controller 2) | **5** | al doilea controler / second pad |
+| Pad — CLK | **6** | |
+| Pad — LATCH | **7** | |
+
+Adaptorul ESP32 stă pe **UEXT1** (alimentare 3V3 + cele 6 semnale de mai
+sus). Schema completă: PDF-urile de conectare din Release
+(`OLIMEX-CONEXIUNI-ESP32.pdf`, `OLIMEX-ADDON-CONEXIUNI-FINALE.pdf`).
+
+The ESP32 adapter sits on **UEXT1** (3V3 + the six signals above). Full
+diagrams: the wiring PDFs attached to the Release
+(`OLIMEX-CONEXIUNI-ESP32.pdf`, `OLIMEX-ADDON-CONEXIUNI-FINALE.pdf`).
+
+## Firmware-ul adaptorului / The adapter firmware
+
+- **[bluepad32-kbd](https://github.com/nicolaebizi/bluepad32-kbd)** —
+  varianta cu **ceas RISING** (commit **`7562b78`**); asset-ul **v1.1 FULL**
+  din Release-urile repo-ului. / the **RISING-clock** variant (commit
+  **`7562b78`**); the **v1.1 FULL** release asset of that repo.
+
+## REGULA DE ORDINE LA PORNIRE / BOOT-ORDER RULE (important!)
+
+1. Pornește jocul cu adaptorul ESP32 **inactiv** (fără niciun dispozitiv BT
+   conectat la pornirea jocului).
+2. După ce jocul a pornit (ecranul de bun venit), asociază tastatura / pad-ul
+   (pair).
+3. Un dispozitiv BT conectat **înainte** de pornire blochează citirea
+   LATCH a driverului nespad (jocul nu mai răspunde la pad).
+
+1. Power the game with the ESP32 adapter **idle** (no BT device connected
+   at boot).
+2. Pair the keyboard / pad **after** the game is up (welcome screen).
+3. A BT device connected **at boot** hangs the nespad latch read (the pad
+   stops responding).
 
 ## Build
 
 ```bash
-cmake -DPICO_SDK_PATH=/path/to/pico-sdk \
-      -DPICO_BOARD=olimex_rp2350pc \
-      -DBOARD_VARIANT=OLIMEX \
-      -DCPU_SPEED=378 -DPSRAM_SPEED=133 \
-      -DUSB_HID_ENABLED=1 \
-      -DCMAKE_BUILD_TYPE=Release \
-      -G Ninja -B build-olimex -S .
-cmake --build build-olimex --parallel 6
+git submodule update --init frank-sdk
+./build.sh OL
+# sau / or, explicit:
+cmake -S . -B build -DFRANK_BOARD=OL -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j8
 ```
 
-Header-ul de placă custom este `boards/olimex_rp2350pc.h` (rezolvat prin
-`PICO_BOARD_HEADER_DIRS`, convenția pico-sdk 2.3.1).
+frank-sdk rezolvă `PICO_BOARD=frank_ol`, HDMI pe backend **HSTX**, consola
+pe UART. Profilul CPU: **378 MHz** (ceasuri sigure 378/66/66 la pornire;
+setările pot ridica ulterior). frank-sdk resolves `PICO_BOARD=frank_ol`,
+HDMI on the **HSTX** backend, console on UART. CPU profile: **378 MHz**
+(safe 378/66/66 clocks at boot; the settings may raise them afterwards).
 
-## DATELE JOCULUI / GAME DATA — NU sunt incluse (©)
+### Reproducibilitate / Reproducibility
 
-**Română:** acest repo conține DOAR firmware și documentație. Datele jocului
-(`prince.zip` — sprite-uri, muzică, midis) sunt **protejate de copyright și NU
-sunt incluse**. Descarcă-le din repo-ul original
-[github.com/rh1tech/frank-prince](https://github.com/rh1tech/frank-prince)
-(sau [frank.rh1.tech](https://frank.rh1.tech/)), dezarhivează și copiază
-folderul `prince` pe cardul SD formatat FAT32.
-
-**English:** this repository contains firmware and documentation only. The
-game data (`prince.zip` — sprites, music, midis) is **copyrighted and NOT
-included**. Download it from the original repository
-[github.com/rh1tech/frank-prince](https://github.com/rh1tech/frank-prince)
-(or [frank.rh1.tech](https://frank.rh1.tech/)), unzip, and copy the `prince`
-folder to a FAT32-formatted SD card.
+- frank-sdk (submodul): commit **`5ae5ed1b17869659b28825f566bee027e3fc2594`**
+  ([github.com/nicolaebizi/frank-sdk](https://github.com/nicolaebizi/frank-sdk),
+  baza `153b6952` upstream + integrarea input OLIMEX).
+- Firmware-ul validat pe HW: `frank-prince-olimex-v2.uf2`,
+  SHA-256 `933144aae38a58e7454240b5c086945f60b9e749b98337261355c3ee6705f435`.
+- The HW-validated firmware: `frank-prince-olimex-v2.uf2`, SHA-256
+  `933144aae38a58e7454240b5c086945f60b9e749b98337261355c3ee6705f435`.
 
 ## Flash
 
 1. Ține apăsat **BOOT1** + apasă **RESET** → apare unitatea **RPI-RP2**.
-2. Copiază `frank-prince.uf2` (din `build-olimex/`, sau din Release).
+2. Copiază `frank-prince-olimex-v2.uf2` (din Release).
 3. Placa repornește cu firmware-ul. Video: HDMI 640×480@60; audio: jack.
+
+## DATELE JOCULUI / GAME DATA — NU sunt incluse (©)
+
+**Română:** acest repo conține DOAR firmware și documentație. Datele jocului
+(`prince.zip` — sprite-uri, muzică, midis) sunt **protejate de copyright și
+NU sunt incluse**. Descarcă-le manual din
+[github.com/rh1tech/frank-prince](https://github.com/rh1tech/frank-prince),
+dezarhivează și copiază folderul `prince` pe cardul SD formatat FAT32.
+
+**English:** this repository contains firmware and documentation only. The
+game data (`prince.zip` — sprites, music, midis) is **copyrighted and NOT
+included**. Download it manually from
+[github.com/rh1tech/frank-prince](https://github.com/rh1tech/frank-prince),
+unzip, and copy the `prince` folder to a FAT32-formatted SD card.
 
 ## Credits
 
-- **frank-prince / FRANK (Murmulator)** — Mikhail Matveev (rh1tech)
+- **frank-prince / FRANK / frank-sdk** — Mikhail Matveev (rh1tech)
 - **SDLPoP** — David Nagy și contributorii
 - **Prince of Persia (1989)** — © Jordan Mechner / Broderbund
-- Driver ES8311 — secvență de inițializare portată din **esp-bsp** (Espressif,
-  Apache-2.0), pe scheletul driverului de audio din murmheretic
+- **bluepad32-kbd** (adaptorul ESP32 BT) — Ricardo Quesada (bluepad32) +
+  integrarea PS/2-kbd a repo-ului
 
 Licențe: vezi `LICENSE` și sursele respective. Portarea Olimex se respectă
 aceleași licențe ca proiectul de bază.

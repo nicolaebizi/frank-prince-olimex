@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "frank-prince",
+  "name": "frank-prince",
+  "category": "game",
+  "authors": [
+    "Mikhail Matveev",
+    "SDLPoP"
+  ],
+  "psram": "required",
+  "audio": [
+    "I2S"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "Prince of Persia. The DOS version of the game.",
+      "summary": "Prince of Persia. The DOS version of the game. Based on SDLPoP.",
+      "history": "Jordan Mechner made it for the Apple II in 1989, almost alone. To get the movements right he filmed his brother running and jumping and traced the frames. In 2012 he put the original source code online.",
+      "highlights": [
+        "Plays exactly like the DOS game, at the same speed.",
+        "Your saves stay on the SD card.",
+        "PS/2 or USB keyboard."
+      ]
+    },
+    "ru": {
+      "excerpt": "Prince of Persia. Та самая версия для DOS.",
+      "summary": "Prince of Persia. Та самая версия для DOS. В основе SDLPoP.",
+      "history": "Джордан Мехнер сделал её для Apple II в 1989 году почти в одиночку. Чтобы движения вышли живыми, он снял на видео, как бегает и прыгает его брат, и обвёл кадры. В 2012 году он выложил исходный код.",
+      "highlights": [
+        "Играется в точности как в DOS, с той же скоростью.",
+        "Сохранения остаются на SD-карте.",
+        "Клавиатура PS/2 или USB."
+      ]
+    },
+    "uk": {
+      "excerpt": "Prince of Persia. Та сама версія для DOS.",
+      "summary": "Prince of Persia. Та сама версія для DOS. В основі SDLPoP.",
+      "history": "Джордан Мехнер зробив її для Apple II 1989 року майже самотужки. Щоб рухи вийшли живими, він зняв на відео, як бігає і стрибає його брат, та обвів кадри. 2012 року він виклав вихідний код.",
+      "highlights": [
+        "Грається точнісінько як у DOS, з тією самою швидкістю.",
+        "Збереження лишаються на SD-картці.",
+        "Клавіатура PS/2 або USB."
+      ]
+    },
+    "be": {
+      "excerpt": "Prince of Persia. Тая самая версія для DOS.",
+      "summary": "Prince of Persia. Тая самая версія для DOS. У аснове SDLPoP.",
+      "history": "Джордан Мехнер зрабіў яе для Apple II у 1989 годзе амаль адзін. Каб рухі выйшлі жывымі, ён зняў на відэа, як бегае і скача яго брат, і абвёў кадры. У 2012 годзе ён выклаў зыходны код.",
+      "highlights": [
+        "Гуляецца дакладна як у DOS, з той жа хуткасцю.",
+        "Захаванні застаюцца на SD-картцы.",
+        "Клавіятура PS/2 або USB."
+      ]
+    },
+    "de": {
+      "excerpt": "Prince of Persia. Die DOS-Fassung des Spiels.",
+      "summary": "Prince of Persia. Die DOS-Fassung des Spiels. Basiert auf SDLPoP.",
+      "history": "Jordan Mechner schuf es 1989 fast allein für den Apple II. Für die Bewegungen filmte er seinen Bruder beim Laufen und Springen und zeichnete die Bilder nach. 2012 stellte er den Quellcode ins Netz.",
+      "highlights": [
+        "Spielt sich genau wie das DOS-Original, im selben Tempo.",
+        "Deine Spielstände bleiben auf der SD-Karte.",
+        "Tastatur über PS/2 oder USB."
+      ]
+    }
+  },
+  "screenshots": [
+    "screens/screen3.png",
+    "screens/screen1.png",
+    "screens/screen2.png"
+  ],
+  "entries": [
+    {
+      "id": "prince",
+      "title": "Prince of Persia",
+      "description": "Prince of Persia, Jordan Mechner's 1989 platformer, on SDLPoP with MIDI music. Sixty minutes to beat Jaffar and save the princess.",
+      "controls": "PS/2 or USB keyboard: arrows, Shift: walk/take, Space: time left, Esc: pause.",
+      "cover": "cover.png",
+      "coverCredit": {
+        "source": "`frank-prince/frank/screens/screen2.png`",
+        "author": "Mikhail Matveev",
+        "licence": "the picture in it: the game's or system's owners, used for identification",
+        "notes": "the firmware's own screen; screenshot mode"
+      }
+    }
+  ]
+}
